@@ -91,7 +91,7 @@ namespace PitStopPanic
             {
                 Title = "Stop 2 - Contact!",
                 Tagline = "Diagnose before you act",
-                TimeLimit = 160f,
+                TimeLimit = 200f,
                 StartCompound = Compound.Medium,
                 TargetCompound = Compound.Soft,
                 ChangeTyre = new[] { false, false, true, true },
@@ -122,7 +122,7 @@ namespace PitStopPanic
             {
                 Title = "Stop 3 - Chaos in the Pit Lane",
                 Tagline = "Everything at once",
-                TimeLimit = 200f,
+                TimeLimit = 300f,
                 StartCompound = Compound.Soft,
                 TargetCompound = Compound.Hard,
                 ChangeTyre = new[] { true, true, true, true },
