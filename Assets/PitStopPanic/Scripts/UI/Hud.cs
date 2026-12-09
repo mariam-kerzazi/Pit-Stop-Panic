@@ -282,6 +282,36 @@ namespace PitStopPanic
             if (Button(new Rect(r.x + r.width / 2f + 90f, r.yMax - 110f, 160f, 70f), "MENU")) GM.GoToMenu();
         }
 
+        // ================= TEAM RADIO =================
+        // A large banner at the bottom centre, beside the equipment panel and below the
+        // inspection report, so it never hides behind the task list or the toasts.
+        // It pops in, has a blinking "live" light, and fades out at the end.
+        GUIStyle _radioTitle, _radioBody;
+
+        void DrawRadio()
+        {
+            if (string.IsNullOrEmpty(GM.RadioText) || Time.unscaledTime >= GM.RadioUntil) return;
+            float shown = 6f - (GM.RadioUntil - Time.unscaledTime);        // seconds since it appeared (radio lasts 6 s)
+            float pop = Mathf.Clamp01(shown / 0.2f);                       // 0.2 s pop-in
+            float fade = Mathf.Clamp01((GM.RadioUntil - Time.unscaledTime) / 0.5f);
+            float a = Mathf.Min(1f, fade);
+
+            float left = 480f;                                             // just right of the equipment panel
+            float width = Mathf.Min(980f, W - left - 20f);
+            float x = Mathf.Max(left, W / 2f - width / 2f);
+            if (x + width > W - 20f) x = W - 20f - width;
+            float h = 112f;
+            var rr = new Rect(x, H - 172f + (1f - pop) * 40f, width, h);
+
+            bool blink = Mathf.Repeat(Time.unscaledTime, 0.6f) < 0.3f;
+            Round(rr, new Color(0.04f, 0.12f, 0.3f, 0.95f * a));
+            Fill(new Rect(rr.x, rr.y, rr.width, 4), new Color(Palette.Yellow.r, Palette.Yellow.g, Palette.Yellow.b, a));
+            Fill(new Rect(rr.x + 16, rr.y + 18, 14, 14), blink ? new Color(1f, 0.2f, 0.15f, a) : new Color(0.4f, 0.1f, 0.1f, a));
+            if (_radioTitle == null) { _radioTitle = Style(22, FontStyle.Bold); _radioBody = Style(28, FontStyle.Bold); }
+            Text(new Rect(rr.x + 40, rr.y + 10, 400, 30), "TEAM RADIO", _radioTitle, new Color(Palette.Yellow.r, Palette.Yellow.g, Palette.Yellow.b, a));
+            Text(new Rect(rr.x + 20, rr.y + 42, rr.width - 40, 64), GM.RadioText, _radioBody, new Color(1f, 1f, 1f, a));
+        }
+
         // ================= IN-GAME HUD =================
         void DrawHud()
         {
@@ -298,17 +328,6 @@ namespace PitStopPanic
             Round(tr, Panel);
             Text(new Rect(tr.x, tr.y + 2, tr.width, 70), FormatTime(t), _timer, tc);
             Text(new Rect(tr.x, tr.y + 66, tr.width, 30), GM.Scenario.Title.ToUpper(), Style(16, FontStyle.Bold, TextAnchor.MiddleCenter), new Color(0.75f, 0.85f, 0.9f), false);
-
-            // ---- radio ----
-            if (Time.unscaledTime < GM.RadioUntil && !string.IsNullOrEmpty(GM.RadioText))
-            {
-                var rr = new Rect(W / 2f - 480f, 130f, 960f, 84f);
-                bool blink = Mathf.Repeat(Time.unscaledTime, 0.6f) < 0.3f;
-                Round(rr, new Color(0.05f, 0.15f, 0.35f, 0.92f));
-                Fill(new Rect(rr.x + 10, rr.y + 12, 5, rr.height - 24), blink ? Palette.Yellow : Palette.Orange);
-                Text(new Rect(rr.x + 26, rr.y + 6, 300, 30), "TEAM RADIO", _small, Palette.Yellow);
-                Text(new Rect(rr.x + 26, rr.y + 32, rr.width - 40, 50), GM.RadioText, _body, Color.white);
-            }
 
             // ---- task list (top-left) ----
             var tasks = GM.Tasks();
@@ -417,6 +436,9 @@ namespace PitStopPanic
             Text(new Rect(er.x + 52, er.y + 40, 380, 32), "Tool: " + (p.Tool == ToolType.None ? "-" : Names.Tool(p.Tool)), _body, Color.white);
             Fill(new Rect(er.x + 18, er.y + 82, 22, 22), p.Tyre == Compound.None ? new Color(1, 1, 1, 0.15f) : Palette.CompoundColor(p.Tyre));
             Text(new Rect(er.x + 52, er.y + 76, 380, 32), "Tyre: " + (p.Tyre == Compound.None ? "-" : Names.Tyre(p.Tyre)), _body, Color.white);
+
+            // ---- team radio (bottom centre, drawn LAST so nothing covers it) ----
+            DrawRadio();
 
             // ---- controls (bottom-right) ----
             Text(new Rect(W - 860f, H - 44f, 840f, 30f),
