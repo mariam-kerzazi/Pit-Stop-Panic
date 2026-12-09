@@ -38,9 +38,39 @@ namespace PitStopPanic.EditorTools
         [MenuItem("Pit Stop Panic/3. Build macOS Player", priority = 21)]
         public static void BuildMac() => Build(BuildTarget.StandaloneOSX, "Builds/macOS/PitStopPanic.app");
 
+        const string BaseMaterialPath = "Assets/PitStopPanic/Resources/PitStopBaseMaterial.mat";
+
+        /// <summary>
+        /// Makes sure Resources/PitStopBaseMaterial.mat exists. Every material the game creates at runtime is
+        /// copied from it, and because it lives in a Resources folder its shader is always included in the build
+        /// (otherwise the whole world renders bright pink in the standalone player).
+        /// </summary>
+        [MenuItem("Pit Stop Panic/5. Prepare Materials for Build", priority = 22)]
+        public static void EnsureBaseMaterial()
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(BaseMaterialPath);
+            if (mat == null)
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/PitStopPanic/Resources"))
+                    AssetDatabase.CreateFolder("Assets/PitStopPanic", "Resources");
+                mat = new Material(shader) { name = "PitStopBaseMaterial" };
+                AssetDatabase.CreateAsset(mat, BaseMaterialPath);
+                Debug.Log("[Pit Stop Panic] Created " + BaseMaterialPath + " (" + shader.name + ").");
+            }
+            else if (mat.shader != shader)
+            {
+                mat.shader = shader;
+                EditorUtility.SetDirty(mat);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
         static void Build(BuildTarget target, string path)
         {
             if (!File.Exists(ScenePath)) CreateScene();
+            EnsureBaseMaterial();
             EditorSceneManager.SaveOpenScenes();
             var options = new BuildPlayerOptions
             {

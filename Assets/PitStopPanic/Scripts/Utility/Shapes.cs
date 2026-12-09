@@ -45,10 +45,25 @@ namespace PitStopPanic
         static Material _base, _particle;
         static readonly Dictionary<string, Material> Cache = new Dictionary<string, Material>();
 
+        /// <summary>
+        /// The material every runtime material is copied from.
+        /// 1. Resources/PitStopBaseMaterial.mat - a saved URP Lit material. Because it is an asset in a
+        ///    Resources folder, Unity always includes it (and its shader) in the standalone build.
+        ///    The build menu creates it automatically before building.
+        /// 2. The URP Lit shader, if that is available.
+        /// 3. The default material of a primitive cube (works in the editor).
+        /// Without (1), runtime materials can render bright pink in a build because their shader is stripped.
+        /// </summary>
         static Material Base
         {
             get
             {
+                if (_base == null) _base = Resources.Load<Material>("PitStopBaseMaterial");
+                if (_base == null)
+                {
+                    var lit = Shader.Find("Universal Render Pipeline/Lit");
+                    if (lit != null) _base = new Material(lit);
+                }
                 if (_base == null)
                 {
                     var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
