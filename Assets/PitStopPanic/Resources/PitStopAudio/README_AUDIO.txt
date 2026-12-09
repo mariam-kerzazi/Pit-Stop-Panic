@@ -4,10 +4,10 @@ Name them exactly like this (the extension doesn't matter):
 
   MenuMusic     looping music for the menu, briefing and results
   RaceMusic     looping music while you're doing a pit stop
-  Crowd         looping crowd / circuit atmosphere (optional)
-  PassBy        ONE race car driving past (optional, plays every 5-12 s)
+  Crowd         looping crowd / circuit atmosphere 
+  PassBy        ONE race car driving past 
 
-In the SFX folder (all optional), to replace a generated sound effect:
+In the SFX folder:
   WheelGun, Jack, Fit, Success, Error, Radio, Pickup, Click, Tick,
   Fuel, Blower, Spray, Wrench, Engine, Win, Fail, Inspect
 
